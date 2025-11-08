@@ -36,14 +36,14 @@ const About = () => {
               <Phone className="h-5 w-5 text-primary mt-1" />
               <div>
                 <h3 className="font-medium mb-1">Contact Number</h3>
-                <p className="text-muted-foreground">+91 1234567890</p>
+                <p className="text-muted-foreground">+91 9421782297</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Mail className="h-5 w-5 text-primary mt-1" />
               <div>
                 <h3 className="font-medium mb-1">Email</h3>
-                <p className="text-muted-foreground">canteen@college.edu</p>
+                <p className="text-muted-foreground">canteen@viit.edu</p>
               </div>
             </div>
           </div>
@@ -100,7 +100,7 @@ const About = () => {
         </Card>
 
         <div className="text-center mt-8 text-sm text-muted-foreground">
-          <p>© 2025 QuickBite - Developed by Students of [College Name]</p>
+          <p>© 2025 QuickBite - Developed by Students of VIIT</p>
         </div>
       </div>
     </div>

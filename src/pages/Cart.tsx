@@ -1,11 +1,21 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
+import { useEffect } from 'react';
 
 const Cart = () => {
-  const { items, updateQuantity, removeItem, total } = useCart();
+  const { items, updateQuantity, removeItem, total, clearCart } = useCart();
+  const navigate = useNavigate();
+
+  const handleProceedToCheckout = () => {
+    if (items.length === 0) {
+      alert('Your cart is empty!');
+      return;
+    }
+    navigate('/checkout');
+  };
 
   if (items.length === 0) {
     return (
@@ -49,7 +59,7 @@ const Cart = () => {
                       variant="ghost"
                       size="icon"
                       onClick={() => removeItem(item.id)}
-                      className="text-destructive"
+                      className="text-destructive hover:text-destructive/90"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -60,7 +70,14 @@ const Cart = () => {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        onClick={() => {
+                          if (item.quantity > 1) {
+                            updateQuantity(item.id, item.quantity - 1);
+                          } else {
+                            removeItem(item.id);
+                          }
+                        }}
+                        disabled={item.quantity <= 1}
                       >
                         <Minus className="h-4 w-4" />
                       </Button>
@@ -75,7 +92,7 @@ const Cart = () => {
                       </Button>
                     </div>
                     <span className="text-lg font-bold text-primary">
-                      ₹{item.price * item.quantity}
+                      ₹{(item.price * item.quantity).toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -100,11 +117,13 @@ const Cart = () => {
               <span className="text-primary">₹{grandTotal.toFixed(2)}</span>
             </div>
           </div>
-          <Link to="/checkout">
-            <Button className="w-full gradient-hero text-white hover:shadow-glow transition-all">
-              Proceed to Checkout
-            </Button>
-          </Link>
+          <Button 
+            onClick={handleProceedToCheckout}
+            className="w-full gradient-hero text-white hover:shadow-glow transition-all"
+            size="lg"
+          >
+            Proceed to Checkout
+          </Button>
         </Card>
       </div>
     </div>
