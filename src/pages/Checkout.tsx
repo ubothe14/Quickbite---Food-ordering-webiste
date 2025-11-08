@@ -7,9 +7,12 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { CreditCard, Smartphone, Wallet, ArrowLeft, Loader2, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useOrders } from '@/hooks/useOrders'; // ✅ added import
+
 
 const Checkout = () => {
   const { items, total, clearCart } = useCart();
+  const { addOrder } = useOrders(); // ✅ added hook
   const [paymentMethod, setPaymentMethod] = useState('');
   const [details, setDetails] = useState({});
   const [isProcessing, setIsProcessing] = useState(false);
@@ -33,7 +36,6 @@ const Checkout = () => {
       return;
     }
 
-    // Validate payment details based on method
     if (paymentMethod === 'upi' && !details.upi) {
       toast.error('Please enter UPI ID');
       return;
@@ -44,31 +46,37 @@ const Checkout = () => {
       return;
     }
 
-    // Simulate payment processing
     setIsProcessing(true);
     toast.info('Processing payment...');
 
     try {
-      // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 3000));
-      
-      // Simulate successful payment
+
       setIsProcessing(false);
       setIsSuccess(true);
-      
       toast.success('Payment successful! Order confirmed.');
-      
-      // Clear cart and redirect after success animation
+
+      // ✅ Save order in localStorage via useOrders
+      const newOrder = {
+        id: Date.now(),
+        items,
+        total: grandTotal.toFixed(2),
+        status: 'preparing',
+        pickupTime: new Date(Date.now() + 15 * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: new Date(),
+      };
+      addOrder(newOrder);
+
+      // ✅ Redirect after success animation
       setTimeout(() => {
         clearCart();
-        navigate('/orders', { 
-          state: { 
+        navigate('/orders', {
+          state: {
             message: 'Order placed successfully!',
-            orderTotal: grandTotal
-          }
+            orderTotal: grandTotal,
+          },
         });
       }, 2000);
-      
     } catch (error) {
       setIsProcessing(false);
       toast.error('Payment failed. Please try again.');

@@ -1,47 +1,35 @@
 import { useState, useEffect } from 'react';
-import { Order, CartItem } from '@/types/menu';
 
 export const useOrders = () => {
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
 
+  // Load orders from localStorage
   useEffect(() => {
-    const savedOrders = localStorage.getItem('orders');
-    if (savedOrders) {
-      setOrders(JSON.parse(savedOrders));
+    try {
+      const saved = localStorage.getItem('quickbite-orders');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Ensure createdAt is converted back to Date object
+        setOrders(
+          parsed.map((order: any) => ({
+            ...order,
+            createdAt: new Date(order.createdAt),
+          }))
+        );
+      }
+    } catch (error) {
+      console.error('Error loading orders:', error);
     }
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('orders', JSON.stringify(orders));
-  }, [orders]);
-
-  const addOrder = (items: CartItem[], total: number, pickupTime: string) => {
-    const newOrder: Order = {
-      id: `ORD${String(orders.length + 1).padStart(3, '0')}`,
-      items,
-      total,
-      status: 'preparing',
-      pickupTime,
-      studentName: 'Student', // This would come from auth in real app
-      studentId: 'STU001', // This would come from auth in real app
-      createdAt: new Date(),
-    };
-    
-    setOrders((prev) => [newOrder, ...prev]);
-    return newOrder;
+  // Function to add new order
+  const addOrder = (order: any) => {
+    setOrders((prev) => {
+      const updated = [...prev, order];
+      localStorage.setItem('quickbite-orders', JSON.stringify(updated));
+      return updated;
+    });
   };
 
-  const updateOrderStatus = (orderId: string, status: Order['status']) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId ? { ...order, status } : order
-      )
-    );
-  };
-
-  return {
-    orders,
-    addOrder,
-    updateOrderStatus,
-  };
+  return { orders, addOrder };
 };
