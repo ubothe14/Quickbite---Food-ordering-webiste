@@ -2,33 +2,9 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Clock, CheckCircle2, Package } from 'lucide-react';
-
-const mockOrders = [
-  {
-    id: 'ORD001',
-    items: ['Paneer Butter Masala', 'Naan', 'Cold Coffee'],
-    total: 170,
-    status: 'preparing' as const,
-    pickupTime: '1:30 PM',
-    createdAt: new Date('2025-01-20T13:00:00'),
-  },
-  {
-    id: 'ORD002',
-    items: ['Veg Thali', 'Gulab Jamun'],
-    total: 130,
-    status: 'ready' as const,
-    pickupTime: '12:45 PM',
-    createdAt: new Date('2025-01-20T12:30:00'),
-  },
-  {
-    id: 'ORD003',
-    items: ['Samosa', 'Tea'],
-    total: 25,
-    status: 'completed' as const,
-    pickupTime: '11:00 AM',
-    createdAt: new Date('2025-01-19T10:45:00'),
-  },
-];
+import { useOrders } from '@/hooks/useOrders';
+import { useCart } from '@/hooks/useCart';
+import { toast } from 'sonner';
 
 const statusConfig = {
   preparing: {
@@ -49,13 +25,32 @@ const statusConfig = {
 };
 
 const Orders = () => {
+  const { orders } = useOrders();
+  const { addItem } = useCart();
+
+  const handleReorder = (order: typeof orders[0]) => {
+    order.items.forEach((item) => {
+      for (let i = 0; i < item.quantity; i++) {
+        addItem(item);
+      }
+    });
+    toast.success('Items added to cart!');
+  };
+
   return (
     <div className="min-h-screen py-8">
       <div className="container mx-auto px-4 max-w-4xl">
         <h1 className="text-4xl font-bold mb-8">My Orders</h1>
 
-        <div className="space-y-4">
-          {mockOrders.map((order) => {
+        {orders.length === 0 ? (
+          <div className="text-center py-12">
+            <Package className="h-24 w-24 mx-auto mb-4 text-muted-foreground" />
+            <h2 className="text-2xl font-bold mb-2">No orders yet</h2>
+            <p className="text-muted-foreground">Start ordering to see your order history here!</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {orders.map((order) => {
             const config = statusConfig[order.status];
             const StatusIcon = config.icon;
 
@@ -79,7 +74,7 @@ const Orders = () => {
                   <h4 className="font-medium mb-2">Items:</h4>
                   <ul className="text-sm text-muted-foreground space-y-1">
                     {order.items.map((item, index) => (
-                      <li key={index}>• {item}</li>
+                      <li key={index}>• {item.name} x {item.quantity}</li>
                     ))}
                   </ul>
                 </div>
@@ -96,20 +91,17 @@ const Orders = () => {
                 </div>
 
                 {order.status === 'completed' && (
-                  <Button variant="outline" className="w-full mt-4">
+                  <Button 
+                    variant="outline" 
+                    className="w-full mt-4"
+                    onClick={() => handleReorder(order)}
+                  >
                     Reorder
                   </Button>
                 )}
               </Card>
             );
           })}
-        </div>
-
-        {mockOrders.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="h-24 w-24 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="text-2xl font-bold mb-2">No orders yet</h2>
-            <p className="text-muted-foreground">Start ordering to see your order history here!</p>
           </div>
         )}
       </div>

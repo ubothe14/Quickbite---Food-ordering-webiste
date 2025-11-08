@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,27 +6,35 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useCart } from '@/hooks/useCart';
+import { useOrders } from '@/hooks/useOrders';
 import { toast } from 'sonner';
 
 const Checkout = () => {
   const navigate = useNavigate();
   const { items, total, clearCart } = useCart();
+  const { addOrder } = useOrders();
   const [pickupTime, setPickupTime] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('card');
 
   const gst = total * 0.05;
   const grandTotal = total + gst;
 
+  useEffect(() => {
+    if (items.length === 0) {
+      navigate('/menu');
+    }
+  }, [items.length, navigate]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate payment processing
-    toast.success('Payment successful! Your order has been placed.');
+    // Save the order
+    const order = addOrder(items, grandTotal, pickupTime);
+    toast.success(`Payment successful! Order #${order.id} has been placed.`);
     clearCart();
     navigate('/orders');
   };
 
   if (items.length === 0) {
-    navigate('/menu');
     return null;
   }
 
