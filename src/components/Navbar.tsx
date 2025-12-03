@@ -7,9 +7,10 @@ import {
   Settings,
   Moon,
   Sun,
-  BarChart3,
-  ClipboardList,
   LayoutDashboard,
+  ClipboardList,
+  Truck,
+  BarChart3,
 } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useEffect, useState } from "react";
@@ -29,10 +30,20 @@ export const Navbar = () => {
     userType?: string;
   } | null>(null);
 
+  // ✅ Load active user on mount
   useEffect(() => {
     const activeUser = localStorage.getItem("activeUser");
     if (activeUser) {
-      setUser(JSON.parse(activeUser));
+      const parsedUser = JSON.parse(activeUser);
+
+      // 🔥 Normalize key & lowercase value to avoid mismatches
+      parsedUser.userType =
+        parsedUser.userType?.toLowerCase?.() ||
+        parsedUser.role?.toLowerCase?.() ||
+        "student";
+
+      setUser(parsedUser);
+      console.log("✅ Logged in as:", parsedUser);
     }
   }, []);
 
@@ -64,73 +75,97 @@ export const Navbar = () => {
             </span>
           </Link>
 
-          {/* 🧭 Nav Links */}
+          {/* 🧭 Navigation Links */}
           <div className="hidden md:flex items-center space-x-6">
             {user?.userType === "staff" ? (
               <>
+                {/* 👨‍🍳 Canteen Staff Navigation */}
                 <Link
                   to="/canteen-dashboard"
-                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                  className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary ${
                     location.pathname === "/canteen-dashboard"
                       ? "text-primary"
                       : "text-muted-foreground"
                   }`}
                 >
-                  Dashboard
+                  <LayoutDashboard className="h-4 w-4" /> Dashboard
                 </Link>
 
                 <Link
                   to="/canteen-orders"
-                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                  className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary ${
                     location.pathname === "/canteen-orders"
                       ? "text-primary"
                       : "text-muted-foreground"
                   }`}
                 >
-                  Manage Orders
+                  <ClipboardList className="h-4 w-4" /> Manage Orders
                 </Link>
 
                 <Link
                   to="/canteen-analytics"
-                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                  className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary ${
                     location.pathname === "/canteen-analytics"
                       ? "text-primary"
                       : "text-muted-foreground"
                   }`}
                 >
-                  Analytics
+                  <BarChart3 className="h-4 w-4" /> Analytics
                 </Link>
               </>
             ) : (
               <>
+                {/* 🎓 Student Navigation */}
                 <Link
                   to="/"
                   className={`text-sm font-medium transition-colors hover:text-primary ${
-                    location.pathname === "/" ? "text-primary" : "text-muted-foreground"
+                    location.pathname === "/"
+                      ? "text-primary"
+                      : "text-muted-foreground"
                   }`}
                 >
                   Home
                 </Link>
+
                 <Link
                   to="/menu"
                   className={`text-sm font-medium transition-colors hover:text-primary ${
-                    location.pathname === "/menu" ? "text-primary" : "text-muted-foreground"
+                    location.pathname === "/menu"
+                      ? "text-primary"
+                      : "text-muted-foreground"
                   }`}
                 >
                   Menu
                 </Link>
+
                 <Link
                   to="/orders"
                   className={`text-sm font-medium transition-colors hover:text-primary ${
-                    location.pathname === "/orders" ? "text-primary" : "text-muted-foreground"
+                    location.pathname === "/orders"
+                      ? "text-primary"
+                      : "text-muted-foreground"
                   }`}
                 >
                   My Orders
                 </Link>
+
+                <Link
+                  to="/track-orders"
+                  className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary ${
+                    location.pathname === "/track-orders"
+                      ? "text-primary"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  <Truck className="h-4 w-4" /> Track Orders
+                </Link>
+
                 <Link
                   to="/about"
                   className={`text-sm font-medium transition-colors hover:text-primary ${
-                    location.pathname === "/about" ? "text-primary" : "text-muted-foreground"
+                    location.pathname === "/about"
+                      ? "text-primary"
+                      : "text-muted-foreground"
                   }`}
                 >
                   About
@@ -141,7 +176,7 @@ export const Navbar = () => {
 
           {/* 🎯 Right Controls */}
           <div className="flex items-center space-x-4">
-            {/* 🛒 Cart (only for students) */}
+            {/* 🛒 Cart (students only) */}
             {user?.userType !== "staff" && (
               <Link to="/cart">
                 <Button variant="outline" size="icon" className="relative">
@@ -176,32 +211,20 @@ export const Navbar = () => {
                   👋 {user.name?.split(" ")[0] || "User"}
                 </span>
 
-                {user?.userType === "staff" ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleLogout}
-                    className="text-xs"
-                  >
-                    Logout
+                <Link to="/profile">
+                  <Button variant="outline" size="icon" title="My Profile">
+                    <Settings className="h-5 w-5" />
                   </Button>
-                ) : (
-                  <>
-                    <Link to="/profile">
-                      <Button variant="outline" size="icon" title="My Profile">
-                        <Settings className="h-5 w-5" />
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleLogout}
-                      className="text-xs"
-                    >
-                      Logout
-                    </Button>
-                  </>
-                )}
+                </Link>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="text-xs"
+                >
+                  Logout
+                </Button>
               </div>
             ) : (
               <Link to="/login">

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { toast } from "sonner";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -30,20 +31,23 @@ const Signup = () => {
 
     const existing = users.find((u) => u.email === formData.email);
     if (existing) {
-      alert("⚠️ Account with this email already exists!");
+      toast.error("⚠️ Account with this email already exists!");
       return;
     }
 
-    // ✅ Add a `role` property for login redirection
+    // ✅ Ensure consistent key name "userType" (not role)
     const newUser = {
       ...formData,
-      role: formData.userType, // store same as userType
+      userType: formData.userType.toLowerCase(), // normalize
     };
 
     users.push(newUser);
     localStorage.setItem("users", JSON.stringify(users));
 
-    alert("🎉 Account created successfully!");
+    toast.success("🎉 Account created successfully!");
+
+    // ✅ Also set active user (so Navbar sees it immediately)
+    localStorage.setItem("activeUser", JSON.stringify(newUser));
 
     // ✅ Redirect based on user type
     if (formData.userType === "staff") {
@@ -76,13 +80,19 @@ const Signup = () => {
             >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="student" id="student" />
-                <Label htmlFor="student" className="cursor-pointer text-gray-800 dark:text-gray-300">
+                <Label
+                  htmlFor="student"
+                  className="cursor-pointer text-gray-800 dark:text-gray-300"
+                >
                   Student
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="staff" id="staff" />
-                <Label htmlFor="staff" className="cursor-pointer text-gray-800 dark:text-gray-300">
+                <Label
+                  htmlFor="staff"
+                  className="cursor-pointer text-gray-800 dark:text-gray-300"
+                >
                   Canteen Staff
                 </Label>
               </div>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -13,30 +14,36 @@ const Login = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // ✅ Get all registered users
+    // ✅ Fetch registered users
     const users = JSON.parse(localStorage.getItem("users") || "[]");
 
-    // ✅ Match email & password
+    // ✅ Find matching user
     const user = users.find(
-      (u) => u.email === email.trim() && u.password === password
+      (u) => u.email.trim() === email.trim() && u.password === password
     );
 
     if (user) {
-      // ✅ Save active user in localStorage
-      localStorage.setItem("activeUser", JSON.stringify(user));
+      // ✅ Normalize key for Navbar compatibility
+      const normalizedUser = {
+        ...user,
+        userType: user.userType?.toLowerCase() || "student",
+      };
 
-      alert(`🎉 Welcome back, ${user.name || "User"}!`);
+      // ✅ Save active user
+      localStorage.setItem("activeUser", JSON.stringify(normalizedUser));
+
+      toast.success(`🎉 Welcome back, ${normalizedUser.name || "User"}!`);
 
       // ✅ Redirect based on role
-      if (user.role === "staff") {
-        navigate("/canteen-dashboard"); // Canteen staff panel
-      } else if (user.role === "admin") {
-        navigate("/admin/dashboard"); // Full analytics dashboard
+      if (normalizedUser.userType === "staff") {
+        navigate("/canteen-dashboard"); // Canteen Staff Dashboard
+      } else if (normalizedUser.userType === "admin") {
+        navigate("/admin/dashboard"); // (optional future admin route)
       } else {
-        navigate("/menu"); // Normal student user
+        navigate("/menu"); // Normal student
       }
     } else {
-      alert("❌ Invalid email or password. Please try again.");
+      toast.error("❌ Invalid email or password. Please try again.");
     }
   };
 

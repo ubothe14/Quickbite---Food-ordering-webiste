@@ -9,6 +9,7 @@ import CanteenDashboard from "@/pages/CanteenDashboard";
 import CanteenOrders from "@/pages/CanteenOrders";
 import CanteenAnalytics from "@/pages/CanteenAnalytics";
 import AdminSalesDashboard from "@/pages/AdminSalesDashboard";
+import OrderTracking from "@/pages/OrderTracking";
 import OrderTracker from "@/pages/OrderTracker";
 import Home from "@/pages/Home";
 import Menu from "@/pages/Menu";
@@ -21,6 +22,7 @@ import About from "@/pages/About";
 import Profile from "@/pages/Profile";  // ✅ Add this line
 import NotFound from "@/pages/NotFound";
 import { Footer } from "@/components/Footer";
+
 
 const queryClient = new QueryClient();
 
@@ -46,6 +48,9 @@ const App = () => (
 <Route path="/canteen-analytics" element={<CanteenAnalytics />} />
 <Route path="/admin-dashboard" element={<AdminSalesDashboard />} />
 <Route path="/track-order" element={<OrderTracker />} />
+<Route path="/track-orders" element={<OrderTracking />} />
+<Route path="/orders" element={<Orders />} />
+
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
